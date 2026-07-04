@@ -19,11 +19,10 @@ def convert_text_to_speech(text, voice_id):
 
     data = {
         "text": text,
-        "model_id": "eleven_multilingual_v2"
+        "model_id": "eleven_monolingual_v1"
     }
     response = requests.post(url, headers=headers, json=data)
 
-    pygame.mixer.init()
     pygame.mixer.music.load(io.BytesIO(response.content))
     pygame.mixer.music.play()
     while pygame.mixer.music.get_busy():
