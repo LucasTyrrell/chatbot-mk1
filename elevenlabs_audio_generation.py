@@ -3,6 +3,8 @@ import requests
 import pygame
 import io
 import os
+import soundfile as sf
+from elevenlabs.client import ElevenLabs
 
 
 load_dotenv()
@@ -27,3 +29,22 @@ def convert_text_to_speech(text, voice_id):
     pygame.mixer.music.play()
     while pygame.mixer.music.get_busy():
         pygame.time.Clock().tick(10)
+
+def convert_speech_to_text(audio, sample_rate):
+    buffer = io.BytesIO()
+    sf.write(buffer, audio, sample_rate, format="WAV")
+    buffer.seek(0)
+
+    elevenlabs = ElevenLabs(
+        api_key=os.getenv("ELEVENLABS_API_KEY"),
+    )
+
+    transcription = elevenlabs.speech_to_text.convert(
+        file=buffer,
+        model_id="scribe_v2",  # Model to use
+        tag_audio_events=True,  # Tag audio events like laughter, applause, etc.
+        language_code="eng",
+        # Language of the audio file. If set to None, the model will detect the language automatically.
+        diarize=True,  # Whether to annotate who is speaking
+    )
+    return transcription.text

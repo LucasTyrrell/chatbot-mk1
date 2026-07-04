@@ -6,3 +6,7 @@ langchain-anthropic
 python-dotenv
 pydantic
 utils
+pygame
+silero-vad
+elevenlabs
+soundfile

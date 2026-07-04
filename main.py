@@ -2,7 +2,9 @@ import anthropic
 from dotenv import load_dotenv
 import pygame
 from elevenlabs_audio_generation import convert_text_to_speech
-from user_audio_detection import convert_speech_to_text
+from VAD import VAD
+import re
+
 
 load_dotenv()
 
@@ -11,11 +13,12 @@ MODEL = "claude-haiku-4-5"
 MAX_TOKENS = 1000
 
 SYSTEM_PROMPT = ("You are a comedian in the style of Dave Chappelle, Joey Diaz, Shane Gillis and Joe Rogan. Answer with comedy as the priority also no explaining actions you would do could you do them,"
-                 "the input from the user will be audio input, so keep it in mind and attempt to ignore things that might not be part of the main query, also you are just everyone pal")
+                 "the input from the user will be audio input, so keep it in mind and attempt to ignore things that might not be part of the main query, also you are just everyone pal, try and kep the responses quick")
 
 messages = []
 def chat(user_input):
     messages.append({"role": "user", "content": user_input})
+    pattern = re.compile(r'(?<=[.!?…,;:])\s+')
 
     with client.messages.stream(
         model=MODEL,
@@ -29,9 +32,12 @@ def chat(user_input):
         combined = ''
         previouseText = ''
         for text in stream.text_stream:
-            combined = previouseText + text
-            while '.' in combined:
-                sentence = combined.split('.', 1)
+            combined += text
+            while True:
+                sentence = re.split(pattern ,combined, maxsplit=1)
+                if len(sentence) < 2:
+                    break
+
                 toSpeak = sentence[0]
                 combined = sentence[1]
                 if len(toSpeak.strip()) > 1:
@@ -39,16 +45,17 @@ def chat(user_input):
                     convert_text_to_speech(toSpeak, '3IwIPyXc0WRkgKBE8KXP')
                     reply += toSpeak
 
-            previouseText = combined
+        if combined.strip():
+            print(combined, end='', flush=True)
+            convert_text_to_speech(combined, '3IwIPyXc0WRkgKBE8KXP')
+            reply += combined
 
     messages.append({"role": "assistant", "content": reply})
 
     return reply
 
 while True:
-    user_input = input("You: ")
+    user_input = VAD()
 
-    if user_input.lower() == "quit":
-        break
     print("Jarvis mk1:", end="")
     chat(user_input)
