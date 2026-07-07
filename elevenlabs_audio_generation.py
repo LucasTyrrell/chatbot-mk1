@@ -1,34 +1,49 @@
 from dotenv import load_dotenv
-import requests
-import pygame
+import threading
+import pyaudio
+import queue
 import io
 import os
 import soundfile as sf
 from elevenlabs.client import ElevenLabs
+from time import sleep
 
+p = pyaudio.PyAudio()
+
+output_stream = p.open(
+    format=p.get_format_from_width(2),
+    channels=1,
+    rate=16000,
+    output=True,
+)
 
 load_dotenv()
 
-
+audio_queue = queue.Queue()
 
 def convert_text_to_speech(text, voice_id):
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+    elevenlabs = ElevenLabs(
+        api_key=os.getenv("ELEVENLABS_API_KEY"),
+    )
+    audio = elevenlabs.text_to_speech.convert(
+        text=text,
+        voice_id=voice_id,
+        model_id="eleven_v3",
+        output_format="pcm_16000",
+    )
+    pcm_bytes = b"".join(audio)
+    audio_queue.put(pcm_bytes)
 
-    headers = {
-        "xi-api-key": os.getenv("ELEVENLABS_API_KEY"),
-        "Content-Type": "application/json"
-    }
+def play_audio():
+    while True:
+        pcm_bytes = audio_queue.get()
+        print("hit play_audio")
+        sleep(0.25)
+        chunk_size = 4096
+        for i in range(0, len(pcm_bytes), chunk_size):
+            output_stream.write(pcm_bytes[i : i + chunk_size])
 
-    data = {
-        "text": text,
-        "model_id": "eleven_monolingual_v1"
-    }
-    response = requests.post(url, headers=headers, json=data)
-
-    pygame.mixer.music.load(io.BytesIO(response.content))
-    pygame.mixer.music.play()
-    while pygame.mixer.music.get_busy():
-        pygame.time.Clock().tick(10)
+threading.Thread(target=play_audio, daemon=True).start()
 
 def convert_speech_to_text(audio, sample_rate):
     buffer = io.BytesIO()

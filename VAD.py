@@ -39,7 +39,7 @@ audio_buffer = []
 
 def VAD():
     global is_speaking, audio_buffer, RATE
-    print("Listenting...")
+
     while True:
         chunk = get_next_audio_frame(stream)
 
@@ -61,3 +61,4 @@ def VAD():
 
                 return text
 
+threading.Thread(target=VAD, daemon=True).start()
