@@ -61,4 +61,4 @@ def VAD():
 
                 return text
 
-threading.Thread(target=VAD, daemon=True).start()
+#threading.Thread(target=VAD, daemon=True).start()

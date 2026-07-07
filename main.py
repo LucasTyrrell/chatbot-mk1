@@ -4,6 +4,7 @@ import pygame
 from elevenlabs_audio_generation import convert_text_to_speech
 from VAD import VAD
 import re
+from Reasoning_model import query_check
 
 
 load_dotenv()
@@ -58,6 +59,7 @@ def chat(user_input):
 
 while True:
     user_input = VAD()
-
-    print("Jarvis mk1:", end="")
-    chat(user_input)
+    check = query_check(user_input)
+    if check != False:
+        print("Jarvis mk1:", end="")
+        chat(check)

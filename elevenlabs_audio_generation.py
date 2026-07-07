@@ -37,7 +37,6 @@ def convert_text_to_speech(text, voice_id):
 def play_audio():
     while True:
         pcm_bytes = audio_queue.get()
-        print("hit play_audio")
         sleep(0.25)
         chunk_size = 4096
         for i in range(0, len(pcm_bytes), chunk_size):
