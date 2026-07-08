@@ -1,12 +1,12 @@
 from dotenv import load_dotenv
 import threading
 import pyaudio
-import queue
 import io
 import os
 import soundfile as sf
 from elevenlabs.client import ElevenLabs
 from time import sleep
+from shared_state import bot_is_speaking, audio_queue, flag_interrupt, response_in_progress
 
 p = pyaudio.PyAudio()
 
@@ -19,7 +19,6 @@ output_stream = p.open(
 
 load_dotenv()
 
-audio_queue = queue.Queue()
 
 def convert_text_to_speech(text, voice_id):
     elevenlabs = ElevenLabs(
@@ -41,6 +40,14 @@ def play_audio():
         chunk_size = 4096
         for i in range(0, len(pcm_bytes), chunk_size):
             output_stream.write(pcm_bytes[i : i + chunk_size])
+        if flag_interrupt.is_set():
+            with audio_queue.mutex:
+                audio_queue.queue.clear()
+            flag_interrupt.clear()
+
+        if audio_queue.empty() and not response_in_progress:
+            bot_is_speaking.clear()
+
 
 threading.Thread(target=play_audio, daemon=True).start()
 
