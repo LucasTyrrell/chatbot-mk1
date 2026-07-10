@@ -1,5 +1,5 @@
 import anthropic
-from shared_state import bot_is_speaking
+
 
 client = anthropic.Anthropic()
 currentQuery = ""
@@ -29,56 +29,26 @@ def is_query_complete(user_input):
 
     return answer
 
-def is_interuption_valid(user_input):
-    VALID_INTERUPTION = client.messages.create(
-        model="claude-haiku-4-5",
-        max_tokens=5,
-        system= "The assistant is currently speaking. Given what the assistant was "
-    "saying and what the user just said, determine whether the user's "
-    "speech is a genuine interruption worth stopping for, or just a "
-    "filler/backchannel sound (like 'mhm', 'yeah', 'uh huh', 'i agree') that doesn't "
-    "require stopping. Respond with exactly one word: INTERRUPT or IGNORE. "
-    "No punctuation, no explanation, nothing else.",
-        messages=[{"role": "user", "content": user_input}],
-    )
-    answer = VALID_INTERUPTION.content[0].text.strip().upper()
-
-    return answer
 
 
 #continues to check if a query said by the user is a complete sentence, if not it stores the text until more is said to complete it
 def query_check(user_input):
     global currentQuery, currentInterrupt
-    if bot_is_speaking.is_set():
-        if currentInterrupt != "":
-            currentInterrupt = currentInterrupt + " " + user_input
-        else:
-            currentInterrupt = user_input
 
-        is_valid = is_interuption_valid(user_input)
-        if is_valid == "INTERUPT":
-            print("INTERUPT")
-            completeInterupt = currentInterrupt
-            currentInterrupt = ""
-            return completeInterupt, is_valid
-        else:
-            print("IGNORE")
-            return False, is_valid
+    if currentQuery != "":
+        currentQuery = currentQuery + " " + user_input
     else:
-        if currentQuery != "":
-            currentQuery = currentQuery + " " + user_input
-        else:
-            currentQuery = user_input
+        currentQuery = user_input
 
-        is_complete = is_query_complete(currentQuery)
+    is_complete = is_query_complete(currentQuery)
 
-        if is_complete == "COMPLETE":
-            print(currentQuery, "COMPLETE")
-            completeQuery = currentQuery
-            currentQuery = ""
-            return completeQuery, is_complete
+    if is_complete == "COMPLETE":
+        print(currentQuery, "COMPLETE")
+        completeQuery = currentQuery
+        currentQuery = ""
+        return completeQuery, is_complete
 
-        elif is_complete == "INCOMPLETE":
-            print(currentQuery, "INCOMPLETE")
-            return False, is_complete
+    elif is_complete == "INCOMPLETE":
+        print(currentQuery, "INCOMPLETE")
+        return False, is_complete
 

@@ -6,7 +6,7 @@ import os
 import soundfile as sf
 from elevenlabs.client import ElevenLabs
 from time import sleep
-from shared_state import bot_is_speaking, audio_queue, flag_interrupt, response_in_progress
+from shared_state import bot_is_speaking, audio_queue, response_in_progress
 
 p = pyaudio.PyAudio()
 

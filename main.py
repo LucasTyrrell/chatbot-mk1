@@ -8,7 +8,7 @@ from VAD import VAD
 import re
 from Reasoning_model import query_check
 import shared_state
-from shared_state import response_in_progress, flag_interrupt
+from shared_state import response_in_progress
 import threading
 
 
@@ -70,10 +70,6 @@ def listening():
             query, check = query_check(user_input)
             if check == "COMPLETE":
                 shared_state.user_text = shared_state.user_text + " " + query
-                chat(query)
-            elif check == "INTERRUPT":
-                shared_state.user_text = shared_state.user_text + " " + query
-                flag_interrupt.set()
                 chat(query)
         except Exception as e:
             print(f"listening() crashed: {e}")
