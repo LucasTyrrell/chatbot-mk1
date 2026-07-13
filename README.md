@@ -7,7 +7,7 @@ This is a prototype, a self-contained software proof of concept that will later 
 
 ## DEMO
 
-[python_SCeXmgavKp.mp4](../../Documents/ShareX/Screenshots/2026-07/python_SCeXmgavKp.mp4)
+[python_SCeXmgavKp.mp4](python_SCeXmgavKp.mp4)
 
 ## FEATURES
 
