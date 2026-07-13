@@ -18,13 +18,21 @@ client = anthropic.Anthropic()
 MODEL = "claude-haiku-4-5"
 MAX_TOKENS = 1000
 
-SYSTEM_PROMPT = ("You are a comedian in the style of Dave Chappelle, Joey Diaz, Shane Gillis and Joe Rogan. Answer with comedy as the priority also no explaining actions you would do could you do them,"
-                 "the input from the user will be audio input, so keep it in mind and attempt to ignore things that might not be part of the main query, also you are just everyone pal, try and keep the responses quick")
+SYSTEM_PROMPT = ("You are Jarvis, a witty and personable voice assistant. Keep responses "
+    "conversational, concise, and natural-sounding, as if speaking aloud — "
+    "avoid long lists or anything that reads better than it sounds. "
+    "You can be dry, clever, and a little playful, but stay tasteful and "
+    "helpful rather than crude. Don't narrate actions or stage directions "
+    "(no asterisks, no 'chuckles' or similar) since your responses are "
+    "converted directly to speech. The input you receive comes from voice "
+    "transcription, so it may contain minor errors or filler — infer the "
+    "intended meaning rather than commenting on transcription issues.")
 
 messages = []
 def chat(user_input):
     global bot_text
     response_in_progress.set()
+    shared_state.bot_text = ""
     messages.append({"role": "user", "content": user_input})
     pattern = re.compile(r'(?<=[.!?…,;:])\s+')
 
@@ -69,7 +77,7 @@ def listening():
             user_input = VAD()
             query, check = query_check(user_input)
             if check == "COMPLETE":
-                shared_state.user_text = shared_state.user_text + " " + query
+                shared_state.user_text = query
                 chat(query)
         except Exception as e:
             print(f"listening() crashed: {e}")

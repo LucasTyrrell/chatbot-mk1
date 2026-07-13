@@ -1,7 +1,9 @@
 import numpy as np
-import pyaudio
 from silero_vad import load_silero_vad, VADIterator
 from elevenlabs_audio_generation import *
+import shared_state
+from shared_state import voice_detected
+
 
 FORMAT = pyaudio.paInt16
 CHANNELS = 1
@@ -35,29 +37,33 @@ vad_iteratior = VADIterator(
 )
 
 
-audio_buffer = []
+
 
 def VAD():
-    global user_is_speaking, audio_buffer, RATE
+    global user_is_speaking, RATE
 
     while True:
         chunk = get_next_audio_frame(stream)
 
+        shared_state.waveform_display_buffer.append(float(np.max(np.abs(chunk))))
+
         if user_is_speaking == True:
-                audio_buffer.append(chunk)
+                shared_state.audio_buffer.append(chunk)
 
         result = vad_iteratior(chunk, return_seconds=False)
 
         if result is not None:
             if "start" in result:
                 user_is_speaking = True
-                audio_buffer = [chunk]
+                shared_state.audio_buffer = [chunk]
                 print("user started talking")
+                voice_detected.set()
             elif "end" in result:
                 user_is_speaking = False
-                full_speach = np.concatenate(audio_buffer) if audio_buffer else np.array([])
-                audio_buffer = []
+                full_speach = np.concatenate(shared_state.audio_buffer) if shared_state.audio_buffer else np.array([])
+                shared_state.audio_buffer = []
                 text = convert_speech_to_text(full_speach, RATE)
+                voice_detected.clear()
 
                 return text
 

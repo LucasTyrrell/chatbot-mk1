@@ -33,7 +33,7 @@ def is_query_complete(user_input):
 
 #continues to check if a query said by the user is a complete sentence, if not it stores the text until more is said to complete it
 def query_check(user_input):
-    global currentQuery, currentInterrupt
+    global currentQuery
 
     if currentQuery != "":
         currentQuery = currentQuery + " " + user_input

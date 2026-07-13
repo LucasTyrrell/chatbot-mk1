@@ -10,3 +10,6 @@ pygame
 silero-vad
 elevenlabs
 soundfile
+pyaudio
+numpy
+anthropic

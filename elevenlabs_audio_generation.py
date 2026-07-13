@@ -40,10 +40,7 @@ def play_audio():
         chunk_size = 4096
         for i in range(0, len(pcm_bytes), chunk_size):
             output_stream.write(pcm_bytes[i : i + chunk_size])
-        if flag_interrupt.is_set():
-            with audio_queue.mutex:
-                audio_queue.queue.clear()
-            flag_interrupt.clear()
+
 
         if audio_queue.empty() and not response_in_progress:
             bot_is_speaking.clear()
